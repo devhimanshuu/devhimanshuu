@@ -70,15 +70,15 @@ def parse_page(html, year):
 
 
 def load(year, today):
-    token, days = os.environ.get("GITHUB_TOKEN"), None
-    if token:
-        try:
-            days = from_api(year, token)
-        except Exception as error:  # fall back to the public page
-            print("API failed, reading the public page instead:", error)
-    if days is None:
+    token = os.environ.get("GITHUB_TOKEN")
+    try:  # the public page first: it shows exactly what visitors see on the profile
         days = parse_page(request(f"https://github.com/users/{LOGIN}/contributions?from={year}-01-01&to={year}-12-31",
                                   headers={"X-Requested-With": "XMLHttpRequest"}), year)
+    except Exception as error:
+        if not token:
+            raise
+        print("public page failed, asking the API instead:", error)
+        days = from_api(year, token)
     past = (today - date(year, 1, 1)).days
     if sum(1 for d in days if d.year == year and d < today) < past * .95:
         raise RuntimeError("too many days are missing; keeping the old picture")

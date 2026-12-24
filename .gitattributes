@@ -1,0 +1,3 @@
+# the profile art code is tooling, so it stays out of GitHub's language statistics
+.github/scripts/** linguist-vendored
+tools/** linguist-vendored
