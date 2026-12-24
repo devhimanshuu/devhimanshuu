@@ -1,0 +1,54 @@
+name: Profile art
+
+on:
+  schedule:
+    - cron: "23 * * * *" # every hour
+  workflow_dispatch: # "Run workflow" button in the Actions tab
+  push:
+    branches: [main] # the bot's own commits do not start another run
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-art
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GITHUB_LOGIN: ${{ github.repository_owner }}
+    steps:
+      - uses: actions/checkout@v5
+
+      # the live pictures live on the "output" branch, so main only ever holds your own commits
+      - name: Start from the pictures published last time
+        run: |
+          if git fetch -q origin output; then
+            git branch previous FETCH_HEAD
+            git checkout previous -- assets
+          fi
+
+      - name: Draw this year's skyline
+        run: python3 .github/scripts/skyline.py
+
+      - name: Draw the stats panels
+        if: ${{ !cancelled() }}
+        run: python3 .github/scripts/stats.py
+
+      - name: Publish whatever changed
+        if: ${{ !cancelled() }}
+        run: |
+          export GIT_AUTHOR_NAME="github-actions[bot]" GIT_COMMITTER_NAME="github-actions[bot]"
+          export GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
+          export GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/art.index" # a separate, empty staging list for the four pictures
+          git add assets/skyline.svg assets/skyline-mobile.svg assets/stats.svg assets/stats-mobile.svg
+          tree=$(git write-tree)
+          if [ "$tree" = "$(git rev-parse -q --verify 'previous^{tree}')" ]; then
+            echo "nothing changed"
+          else
+            art=$(git commit-tree "$tree" -m "Update profile art")
+            git push -qf origin "$art:refs/heads/output"
+          fi

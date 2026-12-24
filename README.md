@@ -1,44 +1,104 @@
-[![Matrix SVG](https://raw.githubusercontent.com/rodrigograca31/rodrigograca31/master/matrix.svg)](https://www.youtube.com/watch?v=SDkAGkd4NLc)
-
-Hi ![](https://user-images.githubusercontent.com/18350557/176309783-0785949b-9127-417c-8b55-ab5a4333674e.gif) My name is Himanshu Gupta
-=======================================================================================================================================
-
-Full Stack AI Developer
------------------------
-
-Currently Working as Junior Product Developer at [VEGAH](https://vegah.com)
-
-Looking for Good Full Time Opportunity Which can turn me as a great developer and contributor for crazy tech products. I believe in AI driven development for delivering quick tech product in market
-
-* 🌍  I'm based in India
-* 🖥️  See my portfolio at [My-journey](http://himanshuguptaa.vercel.app/)
-* ✉️  You can contact me at [devhimanshuu@gmail.com](mailto:devhimanshuu@gmail.com)
-* 🚀  I'm currently working on [RAG-Labs](https://github.com/devhimanshuu/RAG-Labs), [Context-Graph](https://github.com/devhimanshuu/Context-Graph), [Orqestra](https://github.com/devhimanshuu/Orqestra)
-* 🧠  I'm currently learning System Design, Agentic AI, DevOps
-* 💬  Fun Fact: I am good prompt Engineer too
-
-# 💻 Tech Stack:
-![CSS3](https://img.shields.io/badge/css3-%231572B6.svg?style=plastic&logo=css3&logoColor=white) ![C++](https://img.shields.io/badge/c++-%2300599C.svg?style=plastic&logo=c%2B%2B&logoColor=white) ![JavaScript](https://img.shields.io/badge/javascript-%23323330.svg?style=plastic&logo=javascript&logoColor=%23F7DF1E) ![Java](https://img.shields.io/badge/java-%23ED8B00.svg?style=plastic&logo=openjdk&logoColor=white) ![HTML5](https://img.shields.io/badge/html5-%23E34F26.svg?style=plastic&logo=html5&logoColor=white) ![Python](https://img.shields.io/badge/python-3670A0?style=plastic&logo=python&logoColor=ffdd54) ![Docker](https://img.shields.io/badge/Docker-00DB80?style=flat&logo=docker&logoColor=white) ![NestJS](https://img.shields.io/badge/NestJS-E0234E?style=flat&logo=nestjs&logoColor=white) ![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=plastic&logo=typescript&logoColor=white) ![Go](https://img.shields.io/badge/go-%2300ADD8.svg?style=plastic&logo=go&logoColor=white) ![Netlify](https://img.shields.io/badge/netlify-%23000000.svg?style=plastic&logo=netlify&logoColor=#00C7B7) ![Vercel](https://img.shields.io/badge/vercel-%23000000.svg?style=plastic&logo=vercel&logoColor=white) ![Firebase](https://img.shields.io/badge/firebase-%23039BE5.svg?style=plastic&logo=firebase) ![AWS](https://img.shields.io/badge/AWS-%23FF9900.svg?style=plastic&logo=amazon-aws&logoColor=white) ![Chakra](https://img.shields.io/badge/chakra-%234ED1C5.svg?style=plastic&logo=chakraui&logoColor=white) ![Chart.js](https://img.shields.io/badge/chart.js-F5788D.svg?style=plastic&logo=chart.js&logoColor=white) ![Context-API](https://img.shields.io/badge/Context--Api-000000?style=plastic&logo=react) ![Next JS](https://img.shields.io/badge/Next-black?style=plastic&logo=next.js&logoColor=white) ![NodeJS](https://img.shields.io/badge/node.js-6DA55F?style=plastic&logo=node.js&logoColor=white) ![Nodemon](https://img.shields.io/badge/NODEMON-%23323330.svg?style=plastic&logo=nodemon&logoColor=%BBDEAD) ![MUI](https://img.shields.io/badge/MUI-%230081CB.svg?style=plastic&logo=mui&logoColor=white) ![React](https://img.shields.io/badge/react-%2320232a.svg?style=plastic&logo=react&logoColor=%2361DAFB) ![Vite](https://img.shields.io/badge/vite-%23646CFF.svg?style=plastic&logo=vite&logoColor=white) ![Yarn](https://img.shields.io/badge/yarn-%232C8EBB.svg?style=plastic&logo=yarn&logoColor=white) ![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=plastic&logo=tailwind-css&logoColor=white) ![React Query](https://img.shields.io/badge/-React%20Query-FF4154?style=plastic&logo=react%20query&logoColor=white) ![React Router](https://img.shields.io/badge/React_Router-CA4245?style=plastic&logo=react-router&logoColor=white) ![Redux](https://img.shields.io/badge/redux-%23593d88.svg?style=plastic&logo=redux&logoColor=white) ![SASS](https://img.shields.io/badge/SASS-hotpink.svg?style=plastic&logo=SASS&logoColor=white) ![NPM](https://img.shields.io/badge/NPM-%23CB3837.svg?style=plastic&logo=npm&logoColor=white) ![Express.js](https://img.shields.io/badge/express.js-%23404d59.svg?style=plastic&logo=express&logoColor=%2361DAFB) ![Bootstrap](https://img.shields.io/badge/bootstrap-%238511FA.svg?style=plastic&logo=bootstrap&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-%234ea94b.svg?style=plastic&logo=mongodb&logoColor=white) ![MySQL](https://img.shields.io/badge/mysql-4479A1.svg?style=plastic&logo=mysql&logoColor=white) ![Postgres](https://img.shields.io/badge/postgres-%23316192.svg?style=plastic&logo=postgresql&logoColor=white) ![NumPy](https://img.shields.io/badge/numpy-%23013243.svg?style=plastic&logo=numpy&logoColor=white) ![Pandas](https://img.shields.io/badge/pandas-%23150458.svg?style=plastic&logo=pandas&logoColor=white) ![Matplotlib](https://img.shields.io/badge/Matplotlib-%23ffffff.svg?style=plastic&logo=Matplotlib&logoColor=black) ![Git](https://img.shields.io/badge/git-%23F05033.svg?style=plastic&logo=git&logoColor=white) ![GitHub](https://img.shields.io/badge/github-%23121011.svg?style=plastic&logo=github&logoColor=white)
-
-### Socials
-
-<p align="left"> <a href="https://www.github.com/devhimanshuu" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/github-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/github.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/github.svg" width="32" height="32" alt="GitHub" title="GitHub" /> </picture> </a> <a href="https://www.x.com/devhimanshuu" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/twitter-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/twitter.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/twitter.svg" width="32" height="32" alt="Twitter" title="Twitter" /> </picture> </a> <a href="https://techsphere.hashnode.dev" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/hashnode-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/hashnode.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/hashnode.svg" width="32" height="32" alt="Hashnode" title="Hashnode" /> </picture> </a> <a href="https://www.linkedin.com/in/himanshu-guptaa" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/linkedin-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/linkedin.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/linkedin.svg" width="32" height="32" alt="LinkedIn" title="LinkedIn" /> </picture> </a></p>
-<a href="https://www.github.com/devhimanshuu" target="_blank" rel="noreferrer"><img
-src="https://img.shields.io/github/followers/devhimanshuu?logo=github&style=for-the-badge&color=0891b2&labelColor=171717" /></a><a href="https://www.x.com/devhimanshuu" target="_blank" rel="noreferrer"><img
-src="https://img.shields.io/twitter/follow/devhimanshuu?logo=twitter&style=for-the-badge&color=0891b2&labelColor=171717"
-/></a>
-
-# Statistics
 <div align="center">
-<a href="https://github.com/devhimanshuu">
-<img align="center" src="http://github-profile-summary-cards.vercel.app/api/cards/stats?username=devhimanshuu&theme=aura" height="180em" />
-<img align="center" src="http://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=devhimanshuu&theme=aura" height="180em" />
-<img align="center" src="http://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=devhimanshuu&theme=aura" height="180em" />
-<img align="center" src="http://github-profile-summary-cards.vercel.app/api/cards/productive-time?username=devhimanshuu&theme=aura" height="180em" />
-<img align="center" src="http://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=devhimanshuu&theme=aura" height="180em" />
+
+<picture>
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/devhimanshuu/devhimanshuu/main/assets/hero-mobile.svg">
+  <img src="./assets/hero.svg" width="100%" alt="Himanshu Gupta, full stack AI developer, open to full-time roles. A pixel-art developer room at night where code types itself, tests pass and the deploy goes out.">
+</picture>
+
+<br><br>
+
+<a href="https://himanshuguptaa.vercel.app/"><img src="./assets/btn-portfolio.svg" width="150" alt="Portfolio"></a>
+<a href="mailto:devhimanshuu@gmail.com"><img src="./assets/btn-email.svg" width="150" alt="Email me at devhimanshuu@gmail.com"></a>
+<a href="https://www.linkedin.com/in/himanshu-guptaa"><img src="./assets/btn-linkedin.svg" width="150" alt="LinkedIn"></a>
+<a href="https://www.x.com/devhimanshuu"><img src="./assets/btn-x.svg" width="150" alt="X / Twitter"></a>
+<a href="https://techsphere.hashnode.dev"><img src="./assets/btn-hashnode.svg" width="150" alt="Hashnode blog"></a>
+
 </div>
-<div>
-  
-![gifgithub](https://github.com/user-attachments/assets/54dc1f7a-f327-43ab-ae9c-58c7421eee39)
+
+<br>
+
+Hi, I'm **Himanshu**. I'm a junior product developer at [VEGAH](https://vegah.com), based in India 🇮🇳. I believe AI-driven development is how good products reach the market quickly, and I'm looking for a **full-time role** where I can grow into a great engineer and contribute to ambitious tech products.
+
+Right now I'm learning **system design**, **agentic AI** and **DevOps**.
+
+<br>
+
+## What I'm building
+
+Three projects, one idea: the model is only one part of an AI product. These are the parts around it.
+
+<a href="https://github.com/devhimanshuu/RAG-Labs">
+  <picture>
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/devhimanshuu/devhimanshuu/main/assets/rag-mobile.svg">
+    <img src="./assets/rag.svg" width="100%" alt="RAG-Labs: the laboratory for RAG engineering. Experiment with retrieval, reranking, query transformation and agentic loops, then benchmark them on one dataset.">
+  </picture>
+</a>
+
+<a href="https://github.com/devhimanshuu/Context-Graph">
+  <picture>
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/devhimanshuu/devhimanshuu/main/assets/context-mobile.svg">
+    <img src="./assets/context.svg" width="100%" alt="Context-Graph: enterprise context intelligence using graph traversal, rule engines and permission-aware filtering.">
+  </picture>
+</a>
+
+<a href="https://github.com/devhimanshuu/Orqestra">
+  <picture>
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/devhimanshuu/devhimanshuu/main/assets/orqestra-mobile.svg">
+    <img src="./assets/orqestra.svg" width="100%" alt="Orqestra: engineer, run, evaluate and evolve AI-agent harnesses.">
+  </picture>
+</a>
+
+<br>
+
+## My toolkit
+
+<picture>
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/devhimanshuu/devhimanshuu/main/assets/stack-mobile.svg">
+  <img src="./assets/stack.svg" width="100%" alt="My tech stack as pixel-art keys with each tool's logo. The full list is below.">
+</picture>
+
+<details>
+<summary>Tech stack as text</summary>
+<br>
+
+| Area | Tools |
+| --- | --- |
+| Languages | TypeScript, JavaScript, Python, Java, C++, Go, Dart |
+| Interface | React, Next.js, Flutter, Vite, Tailwind CSS, Redux, React Query, React Router, Context API, Chakra UI, MUI, Bootstrap, Sass, HTML5, CSS3, Chart.js |
+| Server | Node.js, Express.js, NestJS, Nodemon |
+| Data | PostgreSQL, MySQL, MongoDB, NumPy, Pandas, Matplotlib |
+| Cloud and tools | Docker, AWS, Vercel, Netlify, Firebase, Git, GitHub, npm, Yarn |
+| Learning now | System Design, Agentic AI, DevOps |
+
+</details>
+
+<br>
+
+## GitHub stats
+
+<picture>
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/devhimanshuu/devhimanshuu/output/assets/stats-mobile.svg">
+  <img src="https://raw.githubusercontent.com/devhimanshuu/devhimanshuu/output/assets/stats.svg" width="100%" alt="My GitHub stats: contributions by year, followers, stars, repositories, pull requests, issues, languages and the hours I commit">
+</picture>
+
+<br>
+
+## My year in 3D
+
+<div align="center">
+
+<picture>
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/devhimanshuu/devhimanshuu/output/assets/skyline-mobile.svg">
+  <img src="https://raw.githubusercontent.com/devhimanshuu/devhimanshuu/output/assets/skyline.svg" width="100%" alt="My GitHub contributions this year, drawn as a 3D pixel city with one tower per day">
+</picture>
+
+<br><br>
+
+<a href="mailto:devhimanshuu@gmail.com">
+  <picture>
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/devhimanshuu/devhimanshuu/main/assets/footer-mobile.svg">
+    <img src="./assets/footer.svg" width="100%" alt="Let's build something ambitious. Fun fact: I'm a good prompt engineer too.">
+  </picture>
+</a>
 
 </div>
