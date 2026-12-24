@@ -23,6 +23,7 @@ GREEN, AMBER, RUST, BRIGHT, NEON = "#2EA043", "#C98A1C", "#C4533A", "#3FC95F", "
 WALL, METAL, METAL_HI, DDGREEN = "#0E1311", "#2C3632", "#4E5C55", "#0C3318"
 TOPS = {1: "#1A5C31", 2: "#259349", 3: "#38C25D", 4: "#86F5A2"}  # quiet day to busiest day
 GROUND, FUTURE = "#1A231F", "#141B17"
+BRICK = "#161E1A"
 
 
 # ---------------------------------------------------------------- contribution data
@@ -228,6 +229,28 @@ BIG = ((-3, 1), (-2, 3), (-1, 5), (0, 5), (1, 3), (2, 1))  # on a 16 x 8 cell
 SMALL = ((-2, 1), (-1, 3), (0, 3), (1, 1))  # on a 12 x 6 cell
 
 
+def world(w, h, seed, content, top=False, bottom=False, left=True, right=True):
+    """One slice of a single tall wall. Every picture uses the same bricks and side rails,
+    so stacked with no gap the README reads as one scene. Only the first and last slice are rounded."""
+    r = random.Random(seed)
+    bricks = []
+    for row, y in enumerate(range(12, h - 2, 9)):
+        for x in range(8 + (row % 2) * 10, w - 14, 21):
+            if r.random() < .14:
+                bricks += [(x, y, 13, 1), (x, y - 4, 1, 4)]
+    out = B(0, 0, w, h, WALL) + run_path(bricks, BRICK) + content
+    out += (B(0, 0, 2, h, METAL) if left else "") + (B(w - 2, 0, 2, h, METAL) if right else "")
+    if not (top or bottom):
+        return out
+    if top:
+        outline = f"M4 0H{w - 4}v1h2v1h1v2h1V{h}H0V4h1V2h1V1h2z"
+        out += B(2, 0, w - 4, 2, METAL) + B(10, 0, 40, 1, BRIGHT)
+    else:
+        outline = f"M0 0H{w}V{h - 4}h-1v2h-1v1h-2v1H4v-1H2v-1H1v-2H0z"
+        out += B(2, h - 2, w - 4, 2, METAL) + B(w - 50, h - 1, 40, 1, BRIGHT)
+    return f'<clipPath id="edge"><path d="{outline}"/></clipPath><g clip-path="url(#edge)">{out}</g>'
+
+
 class City:
     def __init__(self, days, stats, year, today):
         self.days, self.stats, self.year, self.today = days, stats, year, today
@@ -344,19 +367,18 @@ class City:
         drone = (B(0, 0, 7, 1, MUTED, 'class="fa"') + B(11, 0, 7, 1, MUTED, 'class="fa"') + B(2, 0, 3, 1, MUTED, 'class="fb"')
                  + B(13, 0, 3, 1, MUTED, 'class="fb"') + B(3, 1, 1, 2, METAL_HI) + B(14, 1, 1, 2, METAL_HI)
                  + B(3, 3, 12, 1, METAL_HI) + B(5, 4, 8, 5, METAL) + B(7, 5, 4, 2, BRIGHT) + B(8, 9, 2, 1, AMBER, 'class="bulb"'))
-        frame = slab(0, 0, w, h, METAL) + slab(1, 1, w - 2, h - 2, WALL)
-        return (frame + B(8, 0, 40, 1, BRIGHT) + B(w - 48, h - 1, 40, 1, BRIGHT) + stars + moon
+        return (stars + moon
                 + f'<g transform="translate(0,{lane[2]})"><g class="fly" style="--from:{lane[0]}px;--to:{lane[1]}px">{drone}</g></g>')
 
     def desktop(self):
-        w, step = 500, (8, 4)
-        x0, y0 = (w - (self.weeks + 7) * 8) // 2 + 56, 68
+        w, step = 480, (8, 4)
+        x0, y0 = (w - (self.weeks + 5) * 8 - 10) // 2 + 53, 68
         h = y0 + (self.weeks + 5) * 4 + 26
         spots = {"body": []}
         weeks = list(range(self.weeks))
         self.block(weeks, x0, y0, step, BIG, 48, spots)
         body = (self.backdrop(w, h, (60, 240, 30)) + "".join(spots["body"]) + self.months(weeks, x0, y0, step)
-                + self.header(394, 12) + self.tiles(298, 66, 93, 6)
+                + self.header(374, 12) + self.tiles(279, 66, 93, 6)
                 + self.chart(12, h - 22, 13, 68) + self.legend(w - 112, h - 14) + self.markers(spots))
         return self.document(w, h, body)
 
@@ -388,7 +410,7 @@ class City:
                "@media (prefers-reduced-motion:reduce){*{animation:none!important}}")
         svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w * 5 // 2} {h * 5 // 2}" width="{w * 5 // 2}" '
                f'height="{h * 5 // 2}" role="img" aria-label="{label}"><title>{label}</title><style>{css}</style>'
-               f'<g transform="scale(2.5)" shape-rendering="crispEdges">{body}</g></svg>')
+               f'<g transform="scale(2.5)" shape-rendering="crispEdges">{world(w, h, self.year, body)}</g></svg>')
         minidom.parseString(svg)  # never save a broken picture
         return svg
 

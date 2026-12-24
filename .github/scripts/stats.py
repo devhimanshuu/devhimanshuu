@@ -16,7 +16,7 @@ from xml.sax.saxutils import escape
 
 import skyline as sky
 from skyline import (AMBER, B, BG0, BRIGHT, DDGREEN, GREEN, INK, LOGIN, METAL, METAL_HI, MUTED, ROOT, RUST, WALL,
-                     centred, cube, mix, ptext, run_path, slab, small_number, width_of)
+                     centred, cube, mix, ptext, run_path, slab, small_number, width_of, world)
 
 TEAL, STEEL = "#178A74", "#6C7872"
 SLICES = (GREEN, AMBER, RUST, TEAL, STEEL)  # the toolkit's group colours
@@ -146,9 +146,9 @@ def hour_name(hour):
 
 
 # ---------------------------------------------------------------- drawing
-def frame(x, y, w, h):
-    return (slab(x, y, w, h, METAL) + slab(x + 1, y + 1, w - 2, h - 2, WALL)
-            + B(x + 8, y, 40, 1, BRIGHT) + B(x + w - 48, y + h - 1, 40, 1, BRIGHT))
+def divider(y, w):
+    """A dashed wire between two groups, instead of a box around each."""
+    return run_path([(x, y, 4, 1) for x in range(10, w - 13, 7)], METAL_HI)
 
 
 def stars(x, y, w, h, seed):
@@ -214,27 +214,27 @@ def donut(cx, cy, outer, inner, parts, total):
 
 def languages(x, y, w, title, counts):
     parts, total = slices(counts)
-    out = [frame(x, y, w, 100), ptext(title, x + 12, y + 10, INK),
-           donut(x + 40, y + 60, 29, 18, parts, total), centred(f"{total}", x + 40, y + 57, INK)]
+    out = [ptext(title, x + 6, y + 6, INK),
+           donut(x + 36, y + 56, 29, 18, parts, total), centred(f"{total}", x + 36, y + 53, INK)]
     for i, (name, _, percent) in enumerate(parts):
-        row = y + 29 + i * 13
+        row = y + 25 + i * 13
         figure = f"{percent}%"
-        out.append(B(x + 80, row, 7, 7, SLICES[i]) + ptext(clean(name), x + 92, row, INK)
-                   + ptext(figure, x + w - 12 - width_of(figure), row, MUTED))
+        out.append(B(x + 74, row, 7, 7, SLICES[i]) + ptext(clean(name), x + 86, row, INK)
+                   + ptext(figure, x + w - 6 - width_of(figure), row, MUTED))
     return "".join(out)
 
 
 def clock(data, x, y, w, pitch, bar, every_value):
     """Commits for each hour of the day."""
-    hours, h, tall = data["hours"], 116, 56
+    hours, h, tall = data["hours"], 110, 54
     peak = max(hours)
-    base = y + h - 20
+    base = y + h - 18
     left = x + (w - 24 * pitch) // 2 + (pitch - bar) // 2
-    out = [frame(x, y, w, h), ptext("when i commit", x + 12, y + 10, INK)]
+    out = [ptext("when i commit", x + 6, y + 6, INK)]
     if peak:
         best = f"peak {hour_name(hours.index(peak))}"
-        out.append(ptext(best, x + w - 12 - width_of(best), y + 10, AMBER))
-    out.append(ptext("last 12 months, india time", x + 12, y + 21, MUTED))
+        out.append(ptext(best, x + w - 6 - width_of(best), y + 6, AMBER))
+    out.append(ptext("last 12 months, india time", x + 6, y + 17, MUTED))
     for i, count in enumerate(hours):
         bx = left + i * pitch
         height = max(2, round(tall * count / max(peak, 1))) if count else 1
@@ -255,6 +255,7 @@ def since(data):
 
 
 def document(w, h, body, label):
+    body = world(w, h, w, body)
     css = (".tw{animation:tw 5s ease-in-out infinite}@keyframes tw{0%,100%{opacity:.1}50%{opacity:.7}}"
            ".bulb{animation:bulb 2.4s steps(1) infinite}@keyframes bulb{0%{opacity:1}55%{opacity:.25}}"
            ".hop{animation:hop 7s steps(1) infinite}@keyframes hop{0%{transform:translateY(-4px)}3%{transform:translateY(-2px)}6%{transform:translateY(0)}}"
@@ -275,21 +276,25 @@ def draw(data):
              f"{data['repos']} public repositories, {data['prs']} pull requests, {data['issues']} issues. "
              f"{data['commits']} commits in the last 12 months, mostly {top}.")
 
-    wide = [frame(0, 0, 500, 134), stars(146, 0, 124, 40, 7), stars(0, 76, 116, 52, 11), ptext("contributions, all time", 12, 10, INK),
-            ptext(number, 13, 26, DDGREEN, 4), ptext(number, 12, 25, BRIGHT, 4), ptext(since(data), 12, 60, MUTED),
-            year_towers(data, 196, 110, 30, 64), tiles(data, 278, 17, 106, 4),
-            languages(0, 140, 247, "languages by repo", data["repo_languages"]),
-            languages(253, 140, 247, "languages by commit", data["commit_languages"]),
-            clock(data, 0, 246, 500, 19, 13, True)]
+    wide = [stars(0, 0, 250, 40, 7), ptext("contributions, all time", 12, 8, INK),
+            ptext(number, 13, 24, DDGREEN, 4), ptext(number, 12, 23, BRIGHT, 4), ptext(since(data), 12, 58, MUTED),
+            year_towers(data, 186, 106, 30, 62), tiles(data, 262, 10, 104, 4),
+            divider(122, 480),
+            languages(6, 126, 228, "languages by repo", data["repo_languages"]),
+            languages(246, 126, 228, "languages by commit", data["commit_languages"]),
+            divider(222, 480),
+            clock(data, 6, 226, 468, 18, 12, True)]
 
-    phone = [frame(0, 0, 240, 282), stars(0, 24, 54, 80, 7), stars(186, 24, 54, 80, 11), centred("contributions, all time", 120, 10, INK),
-             centred(number, 120, 25, BRIGHT, 4, DDGREEN), centred(since(data), 120, 59, MUTED),
-             year_towers(data, 120, 152, 36, 62), tiles(data, 10, 176, 108, 4),
-             languages(0, 288, 240, "languages by repo", data["repo_languages"]),
-             languages(0, 394, 240, "languages by commit", data["commit_languages"]),
-             clock(data, 0, 500, 240, 9, 7, False)]
+    phone = [centred("contributions, all time", 120, 8, INK),
+             centred(number, 120, 23, BRIGHT, 4, DDGREEN), centred(since(data), 120, 57, MUTED),
+             year_towers(data, 120, 148, 36, 60), tiles(data, 10, 170, 108, 4),
+             divider(274, 240),
+             languages(4, 278, 232, "languages by repo", data["repo_languages"]),
+             languages(4, 376, 232, "languages by commit", data["commit_languages"]),
+             divider(476, 240),
+             clock(data, 4, 480, 232, 9, 7, False)]
 
-    return document(500, 362, "".join(wide), label), document(240, 616, "".join(phone), label)
+    return document(480, 338, "".join(wide), label), document(240, 592, "".join(phone), label)
 
 
 def save(desktop, mobile):

@@ -6,6 +6,7 @@ No third-party packages needed.
 import math
 import random
 import re
+import sys
 import textwrap
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -13,6 +14,9 @@ from xml.dom import minidom
 
 ROOT = Path(__file__).resolve().parents[1]  # the repository root
 ASSETS = ROOT / "assets"
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / ".github" / "scripts"))
+from skyline import world  # the same wall the live stats and skyline are drawn on
 
 # carbon black with commit green; amber and rust as the other syntax colours
 BG0, BG1 = "#0A0C0B", "#141916"
@@ -813,8 +817,9 @@ HERO_LABEL = ("Himanshu Gupta, full stack AI developer, open to full-time roles.
 
 
 def pixel_svg(w, h, defs, body):
-    return svg(int(w * 2.5), int(h * 2.5), f'<g transform="scale(2.5)" shape-rendering="crispEdges">{body}</g>',
-               HERO_CSS, defs, HERO_LABEL)
+    return svg(int(w * 2.5), int(h * 2.5),
+               f'<g transform="scale(2.5)" shape-rendering="crispEdges">{world(w, h, 1, body, top=True)}</g>',
+               HERO_CSS, defs, HERO_LABEL, panel=False)
 
 
 def hero():
@@ -852,24 +857,14 @@ PANEL_CSS = (HERO_CSS +
              ".rank{opacity:0;animation:rank 4.5s steps(1) infinite}@keyframes rank{0%{opacity:1}33%{opacity:0}}"
              ".press{animation:press 6s steps(1) infinite}@keyframes press{0%{transform:translateY(2px)}6%{transform:translateY(0)}}"
              ".glint{opacity:0;animation:glint 6s steps(1) infinite}@keyframes glint{0%{opacity:1}6%{opacity:0}}"
-             ".launch{animation:launch 9s linear infinite}@keyframes launch{0%,40%{transform:translateY(0)}100%{transform:translateY(-170px)}}")
+             ".launch{animation:launch 9s linear infinite}@keyframes launch{0%,40%{transform:translateY(0)}100%{transform:translateY(-170px)}}"
+             ".type{animation:type .3s steps(1) backwards}@keyframes type{from{opacity:0}}")
 
 
 def slab(x, y, w, h, color, extra=""):
     """A rectangle with stepped pixel corners."""
     return (f'<path d="M{x + 2} {y}h{w - 4}v1h1v1h1v{h - 4}h-1v1h-1v1h-{w - 4}v-1h-1v-1h-1v-{h - 4}h1v-1h1z" '
             f'fill="{color}" {extra}/>')
-
-
-def wall(w, h, accent, seed):
-    r = random.Random(seed)
-    pixels = set()
-    for row, y in enumerate(range(12, h - 4, 9)):
-        for x in range(8 + (row % 2) * 10, w - 22, 21):
-            if r.random() < .14:
-                pixels |= {(x + i, y) for i in range(13)} | {(x, y - j) for j in range(1, 5)}
-    return (slab(0, 0, w, h, METAL) + slab(1, 1, w - 2, h - 2, WALL) + shape(pixels, BRICK)
-            + B(8, 0, 40, 1, accent) + B(w - 48, h - 1, 40, 1, accent))
 
 
 def pixel_panel(name, w, h, body, label, defs="", framed=False):
@@ -935,159 +930,6 @@ def logo(name, x, y, size):
 
 
 # ---------- project cards (art is drawn around 0,0 inside 180 x 116)
-def dots(x0, x1, y, color):
-    clip_id = f"c{x0}{y}".replace("-", "n")
-    squares = "".join(B(x, y, 2, 2, color) for x in range(x0 - 6, x1, 6))
-    return (f'<clipPath id="{clip_id}"><rect x="{x0}" y="{y}" width="{x1 - x0}" height="2"/></clipPath>'
-            f'<g clip-path="url(#{clip_id})"><g class="march">{squares}</g></g>')
-
-
-def art_rag():
-    out = []
-    for i in range(3):  # a stack of documents with a scanner passing over it
-        x, y = -88 + i * 4, -38 + i * 5
-        out.append(B(x, y, 24, 32, METAL_HI) + B(x + 1, y + 1, 22, 30, "#18211D"))
-    for k in range(6):
-        out.append(B(-77, -24 + k * 4, 17 - (k % 3) * 3, 2, MUTED if k % 3 else BRIGHT))
-    out.append(B(-83, -28, 28, 1, NEON, 'class="scanline"'))
-    out.append(dots(-52, -32, -4, BRIGHT) + dots(10, 24, -4, BRIGHT))
-    # the lab flask
-    out.append(B(-18, -34, 14, 2, METAL_HI) + B(-16, -32, 2, 16, METAL_HI) + B(-8, -32, 2, 16, METAL_HI))
-    for row in range(26):
-        half = 5 + row * 13 // 26
-        y = -16 + row
-        out.append(B(-11 - half, y, 1, 1, METAL_HI) + B(-11 + half, y, 1, 1, METAL_HI))
-        if row >= 10:
-            out.append(B(-10 - half, y, 2 * half - 1, 1, GREEN if row < 20 else DGREEN))
-    out.append(B(-24, 10, 27, 2, METAL_HI) + B(-19, -6, 17, 1, NEON))
-    for i, (x, y) in enumerate(((-16, 2), (-9, 6), (-5, 0), (-13, -2))):
-        out.append(f'<g class="bubble" style="animation-delay:-{i * .5}s">{B(x, y, 2, 2, NEON)}</g>')
-    # ranked results
-    for i, width in enumerate((44, 33, 22)):
-        y = -30 + i * 18
-        out.append(slab(28, y, 62, 14, METAL) + slab(29, y + 1, 60, 12, "#111916")
-                   + slab(28, y, 62, 14, BRIGHT, f'class="rank" style="animation-delay:{i * 1.5}s" fill-opacity=".35"')
-                   + ptext(str(i + 1), 32, y + 3, BRIGHT) + B(41, y + 5, width, 4, GREEN))
-    out.append(centred("docs", -72, 34, MUTED) + centred("lab", -11, 34, MUTED) + centred("ranked", 59, 34, MUTED))
-    return "".join(out)
-
-
-def padlock(x, y):
-    return sprite(".mmm. m...m m...m mmmmm mmkmm mmmmm", {"m": MUTED, "k": "#050706"}, x, y)
-
-
-def art_graph():
-    allowed = [((-72, -38), (-40, -22), (0, -4)), ((-58, 22), (-30, 6), (0, -4)), ((58, -38), (34, -16), (0, -4)),
-               ((70, 6), (36, 14), (0, -4)), ((-14, -44), (0, -4)), ((18, 28), (0, -4))]
-    blocked = [((-84, -6), (-40, -22)), ((78, 32), (36, 14)), ((-26, 34), (-30, 6))]
-    out = []
-    for path in blocked:
-        (x0, y0), (x1, y1) = path
-        line = sorted(stroke_px(x0, y0, x1, y1, 1))
-        out.append(shape([p for i, p in enumerate(line) if i % 5 < 2], METAL_HI))
-    for i, path in enumerate(allowed):
-        line = set()
-        for (x0, y0), (x1, y1) in zip(path, path[1:]):
-            line |= stroke_px(x0, y0, x1, y1, 1)
-        route = "M" + " L".join(f"{x} {y}" for x, y in path)
-        out.append(shape(line, "#7A5410") + f'<rect x="-1.5" y="-1.5" width="3" height="3" fill="#FFD27A">'
-                   f'<animateMotion path="{route}" dur="2.4s" begin="-{i * .4}s" repeatCount="indefinite"/></rect>')
-    for path in allowed:
-        for x, y in path[:-1]:
-            out.append(slab(x - 5, y - 5, 11, 11, AMBER) + B(x - 2, y - 2, 5, 5, "#4A340C"))
-    for path in blocked:
-        x, y = path[0]
-        out.append(slab(x - 5, y - 6, 11, 13, METAL_HI) + slab(x - 4, y - 5, 9, 11, WALL) + padlock(x - 2, y - 3))
-    for k in (-6, 0, 6):
-        out.append(B(k - 1, -19, 2, 3, AMBER) + B(k - 1, 8, 2, 3, AMBER) + B(-15, k - 5, 3, 2, AMBER)
-                   + B(12, k - 5, 3, 2, AMBER))
-    out.append(slab(-12, -16, 24, 24, AMBER) + slab(-10, -14, 20, 20, "#2A1E08") + ptext("AI", -5, -7, INK))
-    out.append(B(-64, 49, 5, 5, AMBER) + ptext("allowed", -55, 48, MUTED) + padlock(6, 48)
-               + ptext("blocked", 15, 48, MUTED))
-    return "".join(out)
-
-
-def art_harness():
-    route = "M -58 -34 H 58 V 34 H -58 Z"
-    track = [(x, y) for x in range(-58, 59, 4) for y in (-34, 34)] + [(x, y) for y in range(-30, 34, 4) for x in (-58, 58)]
-    out = [shape(track, "#8E3826")]
-    out.append(f'<rect x="-3" y="-3" width="6" height="6" fill="#FFB199"><animateMotion path="{route}" dur="6s" repeatCount="indefinite"/></rect>')
-    perimeter = 2 * (116 + 68)
-    for label, x, y, distance in (("plan", 0, -34, 58), ("tools", 58, 0, 150), ("check", 0, 34, 242),
-                                  ("memory", -58, 0, 334)):
-        w = text_width(label) + 10
-        at = distance / perimeter
-        lit = timeline("opacity", [(0, 0), (at - .06, 1), (at + .06, 0)], extra='calcMode="discrete"').replace(
-            f'dur="{CYCLE}s"', 'dur="6s"')
-        out.append(slab(x - w // 2, y - 8, w, 16, RUST) + slab(x - w // 2 + 1, y - 7, w - 2, 14, "#2A130D")
-                   + f'<g opacity="0">{lit}{slab(x - w // 2 + 1, y - 7, w - 2, 14, RUST)}</g>'
-                   + centred(label, x, y - 4, INK))
-    robot = sprite(ROBOT, figure_colors(), 0, 0)
-    out.append(f'<g transform="translate(-11,-19) scale(2)"><g class="nod">{robot}</g></g>')
-    out.append(centred("model", 0, 13, MUTED))
-    return "".join(out)
-
-
-PROJECTS = [
-    ("rag", "RAG-Labs", "The laboratory for RAG engineering", GREEN, art_rag,
-     "Experiment with retrieval, reranking, query transformation and agentic loops, then benchmark them on one "
-     "dataset with every stage visible.", ["TypeScript", "Next.js"]),
-    ("context", "Context-Graph", "Decides what the model gets to know", AMBER, art_graph,
-     "Enterprise context intelligence: graph traversal, rule engines and permission-aware filtering assemble "
-     "knowledge before it reaches the AI.", ["NestJS", "Next.js", "PostgreSQL", "Prisma"]),
-    ("orqestra", "Orqestra", "Not another agent builder", RUST, art_harness,
-     "Engineer, run, evaluate and evolve AI-agent harnesses: how an agent reasons, uses tools, manages memory, "
-     "loops and recovers from failure.", ["TypeScript", "Agent runtime", "Evals"]),
-]
-
-
-def chips(x, y, items, color, right):
-    out, cx = [], x
-    for item in items:
-        mark = has_logo(item)
-        w = text_width(item) + 10 + (12 if mark else 0)
-        if cx + w > right:
-            cx, y = x, y + 18
-        out.append(slab(cx, y, w, 15, mix(color, WALL, .45)) + slab(cx + 1, y + 1, w - 2, 13, mix(color, WALL, .86)))
-        if mark:
-            out.append(logo(item, cx + 5, y + 3, 9))
-        out.append(ptext(item, cx + (17 if mark else 5), y + 4, INK))
-        cx += w + 4
-    return "".join(out), y + 15
-
-
-def title_block(title, tag, color, x, y, scale):
-    return (ptext(title, x + 1, y + 1, mix(color, BG0, .45), scale) + ptext(title, x, y, INK, scale)
-            + ptext(tag, x, y + 7 * scale + 7, mix(color, INK, .18)))
-
-
-def projects():
-    for i, (slug, title, tag, color, art, description, tech) in enumerate(PROJECTS):
-        label = f"{title}: {tag}. {description}"
-        defs = glow("g", color, .24)
-
-        w, h = 480, 140
-        lines = textwrap.wrap(description, 44)
-        body = (wall(w, h, color, 50 + i) + f'<ellipse cx="382" cy="70" rx="100" ry="66" fill="url(#g)"/>'
-                + B(7, 14, 3, h - 28, color) + title_block(title, tag, color, 18, 13, 3)
-                + "".join(ptext(s, 18, 59 + k * 11, MUTED) for k, s in enumerate(lines))
-                + chips(18, 112, tech, color, 290)[0] + f'<g transform="translate(380,72)">{art()}</g>')
-        pixel_panel(f"{slug}.svg", w, h, body, label, defs)
-
-        w = 240
-        lines = textwrap.wrap(description, 37)
-        top = 47 + len(lines) * 10 + 5
-        tags, bottom = chips(10, top, tech, color, 232)
-        centre = bottom + 66
-        h = centre + 66
-        body = (wall(w, h, color, 60 + i) + f'<ellipse cx="120" cy="{centre}" rx="112" ry="68" fill="url(#g)"/>'
-                + B(10, 5, 30, 2, color) + title_block(title, tag, color, 10, 13, 2)
-                + "".join(ptext(s, 10, 47 + k * 10, MUTED) for k, s in enumerate(lines))
-                + tags + f'<g transform="translate(120,{centre})">{art()}</g>')
-        pixel_panel(f"{slug}-mobile.svg", w, h, body, label, defs)
-
-
-# ---------------------------------------------------------------- toolkit: keycaps with official logos
 STACK = [
     ("Languages", GREEN, ["TypeScript", "JavaScript", "Python", "Java", "C++", "Go", "Dart"]),
     ("Interface", TEAL, ["React", "Next.js", "Flutter", "Vite", "Tailwind CSS", "Redux", "React Query", "React Router",
@@ -1160,7 +1002,7 @@ def stack_desktop():
     body.append(group_header("Learning now", STEEL, 7, y, w - 14))
     body += [ghost_key(7 + i * 157, y + 12, 152, i) for i in range(3)]
     h = y + 45
-    pixel_panel("stack.svg", w, h, wall(w, h, BRIGHT, 70) + "".join(body), stack_label())
+    pixel_panel("stack.svg", w, h, world(w, h, 70, "".join(body)), stack_label())
 
 
 def stack_mobile():
@@ -1173,7 +1015,7 @@ def stack_mobile():
     y += 14
     body += [ghost_key(6, y, 112, 0), ghost_key(122, y, 112, 1), ghost_key(64, y + 28, 112, 2)]
     h = y + 61
-    pixel_panel("stack-mobile.svg", w, h, wall(w, h, BRIGHT, 71) + "".join(body), stack_label())
+    pixel_panel("stack-mobile.svg", w, h, world(w, h, 71, "".join(body)), stack_label())
 
 
 # ---------------------------------------------------------------- link buttons and footer
@@ -1191,17 +1033,68 @@ BUTTONS = [
 ]
 
 
+SHORT = {"portfolio": "web", "email": "mail", "linkedin": "in", "x": "x", "hashnode": "blog"}
+ABOUT = ("Hi, I'm Himanshu. I believe AI-driven development is how good products reach the market quickly, and I'm "
+         "looking for a full-time role where I can grow into a great engineer and contribute to ambitious tech products.")
+
+
 def buttons():
+    """Five slices, each a fifth of the page, that line up into one row of keys."""
     for i, (slug, label, color, icon) in enumerate(BUTTONS):
-        w, h = 84, 28
         light = mix(color, INK, .35)
-        left = (w - text_width(label) - 13) // 2
         timing = f'style="animation-delay:-{6 - i * .25:.2f}s"'
-        body = (slab(1, 4, 82, 23, mix(color, BG0, .55)) + f'<g class="press" {timing}>'
-                + slab(1, 1, 82, 23, mix(color, WALL, .3)) + slab(2, 2, 80, 21, mix(color, WALL, .84))
-                + slab(1, 1, 82, 23, light, f'class="glint" fill-opacity=".3" {timing}')
-                + sprite(icon, {"w": light}, left, 8) + ptext(label, left + 13, 9, INK) + "</g>")
-        pixel_panel(f"btn-{slug}.svg", w, h, body, label)
+        for suffix, w, key in (("", 96, 86), ("-mobile", 48, 42)):
+            h, x = 38, (w - key) // 2
+            if suffix:
+                face = sprite(icon, {"w": light}, w // 2 - 4, 8) + centred(SHORT[slug], w // 2, 19, INK)
+            else:
+                left = (w - text_width(label) - 13) // 2
+                face = sprite(icon, {"w": light}, left, 13) + ptext(label, left + 13, 14, INK)
+            body = (slab(x, 8, key, 25, mix(color, BG0, .55)) + f'<g class="press" {timing}>'
+                    + slab(x, 5, key, 25, mix(color, WALL, .3)) + slab(x + 1, 6, key - 2, 23, mix(color, WALL, .84))
+                    + slab(x, 5, key, 25, light, f'class="glint" fill-opacity=".3" {timing}') + face + "</g>")
+            pixel_panel(f"btn-{slug}{suffix}.svg", w, h,
+                        world(w, h, 20 + i, body, left=i == 0, right=i == len(BUTTONS) - 1), label)
+
+
+def bulbs(w, y):
+    """The header's string lights, reused as the line between parts of the page."""
+    wire = {(x, y + round(3 * math.sin(math.pi * (x % 60) / 60))) for x in range(2, w - 2)}
+    out, colors = [shape(wire, METAL_HI)], (BRIGHT, AMBER, RUST, TEAL)
+    for i, x in enumerate(range(9, w - 8, 15)):
+        top = y + round(3 * math.sin(math.pi * (x % 60) / 60)) + 1
+        out.append(f'<g class="bulb" style="animation-delay:-{(i % 6) * .4:.1f}s">' + B(x, top, 2, 1, METAL_HI)
+                   + B(x - 1, top + 1, 4, 3, colors[i % 4]) + B(x, top + 4, 2, 1, colors[i % 4]) + "</g>")
+    return "".join(out)
+
+
+def sign(slug, title):
+    for suffix, w in (("", 480), ("-mobile", 240)):
+        h, plate = 38, text_width(title, 2) + 32
+        x = w // 2 - plate // 2
+        body = (bulbs(w, 5) + B(x + 9, 7, 1, 9, METAL_HI) + B(x + plate - 10, 7, 1, 9, METAL_HI)
+                + slab(x, 15, plate, 20, GREEN) + slab(x + 1, 16, plate - 2, 18, DDGREEN)
+                + B(x + 7, 22, 5, 5, BRIGHT, 'class="bulb" style="animation-duration:1.4s"')
+                + centred(title, w // 2 + 5, 18, INK, 2, "#000000"))
+        pixel_panel(f"sign-{slug}{suffix}.svg", w, h, world(w, h, len(title), body), title.capitalize())
+
+
+def about():
+    """The introduction, printed in a terminal window."""
+    for suffix, w in (("", 480), ("-mobile", 240)):
+        x, inner = 8, w - 16
+        lines = textwrap.wrap(ABOUT, (inner - 20) // 6)
+        h = 47 + (len(lines) + 1) * 11
+        out = [slab(x, 5, inner, h - 10, METAL_HI), slab(x + 1, 6, inner - 2, h - 12, SCREEN),
+               B(x + 3, 8, inner - 6, 11, METAL_LO), B(x + 7, 12, 3, 3, RUST), B(x + 13, 12, 3, 3, AMBER),
+               B(x + 19, 12, 3, 3, GREEN), ptext("about.md", x + 28, 10, MUTED), ptext("> cat about.md", x + 10, 24, BRIGHT)]
+        y = 24
+        for i, line in enumerate(lines):
+            y += 11
+            out.append(f'<g class="type" style="animation-delay:{.4 + i * .3:.1f}s">{ptext(line, x + 10, y, INK)}</g>')
+        y += 11
+        out.append(ptext(">", x + 10, y, BRIGHT) + B(x + 19, y, 5, 7, BRIGHT, 'class="cur"'))
+        pixel_panel(f"about{suffix}.svg", w, h, world(w, h, 31, "".join(out)), ABOUT)
 
 
 def skyline(w, ground, seed):
@@ -1257,8 +1150,8 @@ def footer_scene(w, h, heading, fact, dev_x):
     ledge = (B(2, ground, w - 4, 14, "#1A231F") + B(2, ground, w - 4, 1, METAL_HI)
              + "".join(B(x, ground + 6, 1, 6, METAL) for x in range(14, w - 10, 24)) + B(2, ground + 6, w - 4, 1, METAL))
     label = "Let's build something ambitious. Fun fact: I'm a good prompt engineer too."
-    body = (wall(w, h, BRIGHT, 80) + stars_ + moon + shooting + skyline(w, ground, w) + ledge
-            + rooftop_dev(dev_x, ground) + cat(dev_x + 21, ground - 13) + rocket + text_)
+    body = world(w, h, 80, stars_ + moon + shooting + skyline(w, ground, w) + ledge
+                 + rooftop_dev(dev_x, ground) + cat(dev_x + 21, ground - 13) + rocket + text_, bottom=True)
     return body, label
 
 
@@ -1271,11 +1164,13 @@ def footer():
     pixel_panel("footer-mobile.svg", 240, 150, body, label, glow("g", BRIGHT, .25))
 
 
-# ---------------------------------------------------------------- placeholder until the first workflow run
 if __name__ == "__main__":
     hero()
     hero_mobile()
-    projects()
+    about()
+    sign("toolkit", "TOOLKIT")
+    sign("stats", "GITHUB STATS")
+    sign("3d", "MY YEAR IN 3D")
     stack_desktop()
     stack_mobile()
     buttons()
