@@ -17,13 +17,39 @@ LOGIN = os.environ.get("GITHUB_LOGIN") or "devhimanshuu"
 IST = timezone(timedelta(hours=5, minutes=30))  # "today" and the new year follow India time
 MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
 
-# the same colours as the rest of the profile
-BG0, INK, MUTED = "#0A0C0B", "#E2E9E4", "#8B968F"
+# palettes for dark mode (night scene) and light mode (sunlit studio scene)
+THEMES = {
+    "dark": {
+        "BG0": "#0A0C0B", "INK": "#E2E9E4", "MUTED": "#8B968F", "WHITE": "#E2E9E4",
+        "GREEN": "#2EA043", "AMBER": "#C98A1C", "RUST": "#C4533A", "BRIGHT": "#3FC95F", "NEON": "#7BEA98",
+        "WALL": "#0E1311", "METAL": "#2C3632", "METAL_HI": "#4E5C55", "DDGREEN": "#0C3318",
+        "TOPS": {1: "#1A5C31", 2: "#259349", 3: "#38C25D", 4: "#86F5A2"},
+        "GROUND": "#1A231F", "FUTURE": "#141B17", "BRICK": "#161E1A",
+    },
+    "light": {
+        "BG0": "#E6EEE9", "INK": "#152019", "MUTED": "#536459", "WHITE": "#F7FAF8",
+        "GREEN": "#1F883D", "AMBER": "#B8740F", "RUST": "#C0452B", "BRIGHT": "#269B47", "NEON": "#57D66B",
+        "WALL": "#F3F6F4", "METAL": "#8C9B92", "METAL_HI": "#9AA8A0", "DDGREEN": "#124B23",
+        "TOPS": {1: "#85D996", 2: "#44BF62", 3: "#259845", 4: "#177030"},
+        "GROUND": "#DAE3DD", "FUTURE": "#E4ECE7", "BRICK": "#E1EAE4",
+    },
+}
+
+LIGHT_MODE = False
+BG0, INK, MUTED, WHITE = "#0A0C0B", "#E2E9E4", "#8B968F", "#E2E9E4"
 GREEN, AMBER, RUST, BRIGHT, NEON = "#2EA043", "#C98A1C", "#C4533A", "#3FC95F", "#7BEA98"
 WALL, METAL, METAL_HI, DDGREEN = "#0E1311", "#2C3632", "#4E5C55", "#0C3318"
 TOPS = {1: "#1A5C31", 2: "#259349", 3: "#38C25D", 4: "#86F5A2"}  # quiet day to busiest day
 GROUND, FUTURE = "#1A231F", "#141B17"
 BRICK = "#161E1A"
+
+
+def set_theme(mode="dark"):
+    global LIGHT_MODE, BG0, INK, MUTED, WHITE, GREEN, AMBER, RUST, BRIGHT, NEON
+    global WALL, METAL, METAL_HI, DDGREEN, TOPS, GROUND, FUTURE, BRICK
+    LIGHT_MODE = (mode == "light")
+    globals().update(THEMES[mode])
+    TOPS = dict(THEMES[mode]["TOPS"])
 
 
 # ---------------------------------------------------------------- contribution data
@@ -229,6 +255,57 @@ BIG = ((-3, 1), (-2, 3), (-1, 5), (0, 5), (1, 3), (2, 1))  # on a 16 x 8 cell
 SMALL = ((-2, 1), (-1, 3), (0, 3), (1, 1))  # on a 12 x 6 cell
 
 
+def tower_sides(top, ground=False):
+    if LIGHT_MODE:
+        shade = "#3B4D42" if ground else "#0B2614"
+        return mix(top, shade, .20 if ground else .18), mix(top, shade, .36 if ground else .35)
+    return mix(top, BG0, .40 if ground else .42), mix(top, BG0, .60 if ground else .64)
+
+
+def tile_card(left, top, width, height, color):
+    if LIGHT_MODE:
+        edge, face = mix(color, "#889A8F", .48), mix(color, "#FFFFFF", .90)
+    else:
+        edge, face = mix(color, WALL, .45), mix(color, WALL, .88)
+    return slab(left, top, width, height, edge) + slab(left + 1, top + 1, width - 2, height - 2, face)
+
+
+def namespace_ids(fragment, prefix):
+    fragment = re.sub(r'\bid="([^"]+)"', lambda m: f'id="{prefix}{m[1]}"', fragment)
+    fragment = re.sub(r'url\(#([^)]+)\)', lambda m: f'url(#{prefix}{m[1]})', fragment)
+    fragment = re.sub(r'\bhref="#([^"]+)"', lambda m: f'href="#{prefix}{m[1]}"', fragment)
+    return fragment
+
+
+def adaptive_svg(dark_svg, light_svg):
+    """Packs dark and light SVGs into one self-adapting SVG for mobile viewports."""
+    head = re.match(r'^<svg\b[^>]*>', dark_svg)[0]
+    title_m = re.search(r'<title>.*?</title>', dark_svg, re.S)
+    title = title_m[0] if title_m else ""
+    style_m = re.search(r'<style>(.*?)</style>', dark_svg, re.S)
+    css = style_m[1] if style_m else ""
+
+    def inner(doc, prefix):
+        s = re.sub(r'^<svg\b[^>]*>', '', doc, count=1)
+        s = re.sub(r'</svg>\s*$', '', s, count=1)
+        s = re.sub(r'<title>.*?</title>', '', s, count=1, flags=re.S)
+        s = re.sub(r'<style>.*?</style>', '', s, count=1, flags=re.S)
+        defs_m = re.search(r'<defs>(.*?)</defs>', s, re.S)
+        defs = namespace_ids(defs_m[1], prefix) if defs_m else ""
+        body = namespace_ids(re.sub(r'<defs>.*?</defs>', '', s, count=1, flags=re.S), prefix)
+        return defs, body
+
+    dd, db = inner(dark_svg, "dk-")
+    ld, lb = inner(light_svg, "lt-")
+    defs_tag = f"<defs>{dd}{ld}</defs>" if (dd or ld) else ""
+    theme_css = (":root{color-scheme:light dark}.light-scene{display:none}"
+                 "@media (prefers-color-scheme:light){.dark-scene{display:none}.light-scene{display:inline}}")
+    combined = (f'{head}{title}{defs_tag}<style>{theme_css}{css}</style>'
+                f'<g class="dark-scene">{db}</g><g class="light-scene">{lb}</g></svg>')
+    minidom.parseString(combined)
+    return combined
+
+
 def world(w, h, seed, content, top=False, bottom=False, left=True, right=True):
     """One slice of a single tall wall. Every picture uses the same bricks and side rails,
     so stacked with no gap the README reads as one scene. Only the first and last slice are rounded."""
@@ -277,17 +354,20 @@ class City:
                     height = 0
                 elif not count:
                     height = 1
-                    column.append(cube(cx, cy, height, footprint, GROUND, mix(GROUND, BG0, .4), mix(GROUND, BG0, .6)))
+                    l_side, r_side = tower_sides(GROUND, ground=True)
+                    column.append(cube(cx, cy, height, footprint, GROUND, l_side, r_side))
                 else:
                     height = 3 + round((tallest - 3) * (count / self.peak) ** .72)
                     top = TOPS[max(level, 1)]
-                    column.append(cube(cx, cy, height, footprint, top, mix(top, BG0, .42), mix(top, BG0, .64)))
+                    l_side, r_side = tower_sides(top)
+                    column.append(cube(cx, cy, height, footprint, top, l_side, r_side))
                     if height >= tallest * .34 and sx >= 8:  # lit windows on the taller towers
+                        win_color = "#FFF2BD" if LIGHT_MODE else "#F0B648"
                         for k in range(4, height - 3, 6):
                             for wx, wy in ((cx - 4, cy - height + k + 1), (cx + 2, cy - height + k + 2)):
                                 if r.random() < .45:
                                     blink = f'class="bulb" style="animation-delay:-{r.random() * 3:.1f}s"' if r.random() < .2 else ""
-                                    column.append(B(wx, wy, 2, 2, "#F0B648", blink))
+                                    column.append(B(wx, wy, 2, 2, win_color, blink))
                 if day == self.today:
                     out_top["today"] = (cx, cy - height)
                 if day == self.stats["best_day"]:
@@ -316,8 +396,9 @@ class City:
             x, y = spots["today"]
             if spots.get("best") == spots["today"]:
                 y -= 18  # sit above the flag
+            pill = "#B83A22" if LIGHT_MODE else "#2A130D"
             out.append(B(x, y - 9, 1, 8, MUTED) + B(x - 1, y - 11, 3, 3, "#FF6B4A", 'class="bulb"')
-                       + slab(x - 18, y - 24, 35, 11, "#2A130D") + ptext("today", x - 15, y - 22, INK))
+                       + slab(x - 18, y - 24, 35, 11, pill) + ptext("today", x - 15, y - 22, WHITE))
         return "".join(out)
 
     def tiles(self, x, y, width, gap):
@@ -328,7 +409,7 @@ class City:
         out = []
         for i, (label, value, color) in enumerate(items):
             left, top = x + (i % 2) * (width + gap), y + (i // 2) * 34
-            out.append(slab(left, top, width, 30, mix(color, WALL, .45)) + slab(left + 1, top + 1, width - 2, 28, mix(color, WALL, .88))
+            out.append(tile_card(left, top, width, 30, color)
                        + centred(value, left + width // 2, top + 4, INK, 2) + centred(label, left + width // 2, top + 20, mix(color, INK, .35)))
         return "".join(out)
 
@@ -360,14 +441,32 @@ class City:
 
     def backdrop(self, w, h, lane):
         r = random.Random(w + self.year)
-        stars = "".join(B(r.randint(4, w - 5), r.randint(4, h - 6), 1, 1, r.choice((INK, BRIGHT, AMBER)),
-                          f'class="tw" style="animation-delay:-{r.uniform(0, 5):.1f}s"') for _ in range(w * h // 2600))
-        moon = run_path([(x, y, 1, 1) for x in range(17, 32) for y in range(13, 28)
-                         if (x - 24) ** 2 + (y - 20) ** 2 <= 45 and (x - 28) ** 2 + (y - 17) ** 2 > 40], "#D6A23E")
+        if LIGHT_MODE:
+            halo = run_path([(x, y, 1, 1) for x in range(15, 34) for y in range(11, 30)
+                             if (x - 24) ** 2 + (y - 20) ** 2 <= 68], "#F8E3A3")
+            sun = run_path([(x, y, 1, 1) for x in range(18, 31) for y in range(14, 27)
+                            if (x - 24) ** 2 + (y - 20) ** 2 <= 28], "#F5A623")
+            core = run_path([(x, y, 1, 1) for x in range(20, 29) for y in range(16, 25)
+                             if (x - 24) ** 2 + (y - 20) ** 2 <= 12], "#FFD460")
+            rays = run_path([(24, 9, 1, 2), (24, 30, 1, 2), (13, 20, 2, 1), (34, 20, 2, 1),
+                             (16, 12, 1, 1), (32, 12, 1, 1), (16, 28, 1, 1), (32, 28, 1, 1)], "#F0AD2E", 'class="tw"')
+            clouds = []
+            for cx, cy in ((58, 18), (146, 14), (218, 24)) if w > 300 else ((56, 118), (178, 124)):
+                clouds.append(B(cx + 3, cy, 10, 2, "#FFFFFF") + B(cx + 1, cy + 2, 15, 3, "#FFFFFF")
+                              + B(cx, cy + 4, 17, 2, "#DDE8E1"))
+            sky_art = halo + sun + core + rays + "".join(clouds)
+        else:
+            stars = "".join(B(r.randint(4, w - 5), r.randint(4, h - 6), 1, 1, r.choice((INK, BRIGHT, AMBER)),
+                              f'class="tw" style="animation-delay:-{r.uniform(0, 5):.1f}s"') for _ in range(w * h // 2600))
+            moon = run_path([(x, y, 1, 1) for x in range(17, 32) for y in range(13, 28)
+                             if (x - 24) ** 2 + (y - 20) ** 2 <= 45 and (x - 28) ** 2 + (y - 17) ** 2 > 40], "#D6A23E")
+            sky_art = stars + moon
+        drone_body = "#5C6B62" if LIGHT_MODE else METAL
+        drone_hi = "#7E8E85" if LIGHT_MODE else METAL_HI
         drone = (B(0, 0, 7, 1, MUTED, 'class="fa"') + B(11, 0, 7, 1, MUTED, 'class="fa"') + B(2, 0, 3, 1, MUTED, 'class="fb"')
-                 + B(13, 0, 3, 1, MUTED, 'class="fb"') + B(3, 1, 1, 2, METAL_HI) + B(14, 1, 1, 2, METAL_HI)
-                 + B(3, 3, 12, 1, METAL_HI) + B(5, 4, 8, 5, METAL) + B(7, 5, 4, 2, BRIGHT) + B(8, 9, 2, 1, AMBER, 'class="bulb"'))
-        return (stars + moon
+                 + B(13, 0, 3, 1, MUTED, 'class="fb"') + B(3, 1, 1, 2, drone_hi) + B(14, 1, 1, 2, drone_hi)
+                 + B(3, 3, 12, 1, drone_hi) + B(5, 4, 8, 5, drone_body) + B(7, 5, 4, 2, BRIGHT) + B(8, 9, 2, 1, AMBER, 'class="bulb"'))
+        return (sky_art
                 + f'<g transform="translate(0,{lane[2]})"><g class="fly" style="--from:{lane[0]}px;--to:{lane[1]}px">{drone}</g></g>')
 
     def desktop(self):
@@ -415,16 +514,25 @@ class City:
         return svg
 
 
-def draw(days, year, today):
+def draw(days, year, today, mode="dark"):
+    set_theme(mode)
     city = City(days, summarise(days, year, today), year, today)
     return city.desktop(), city.mobile(), city.stats
 
 
+def draw_all(days, year, today):
+    dark_desktop, dark_mobile, stats = draw(days, year, today, "dark")
+    light_desktop, light_mobile, _ = draw(days, year, today, "light")
+    set_theme("dark")
+    return dark_desktop, light_desktop, adaptive_svg(dark_mobile, light_mobile), stats
+
+
 def main():
     today = datetime.now(IST).date()
-    desktop, mobile, stats = draw(load(today.year, today), today.year, today)
+    desktop, desktop_light, mobile, stats = draw_all(load(today.year, today), today.year, today)
     (ROOT / "assets").mkdir(exist_ok=True)
     (ROOT / "assets" / "skyline.svg").write_text(desktop, encoding="utf-8")
+    (ROOT / "assets" / "skyline-light.svg").write_text(desktop_light, encoding="utf-8")
     (ROOT / "assets" / "skyline-mobile.svg").write_text(mobile, encoding="utf-8")
     print(today.year, {k: str(v) for k, v in stats.items()})
 

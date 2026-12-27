@@ -15,11 +15,26 @@ from xml.dom import minidom
 from xml.sax.saxutils import escape
 
 import skyline as sky
-from skyline import (AMBER, B, BG0, BRIGHT, DDGREEN, GREEN, INK, LOGIN, METAL, METAL_HI, MUTED, ROOT, RUST, WALL,
-                     centred, cube, mix, ptext, run_path, slab, small_number, width_of, world)
+from skyline import (B, LOGIN, ROOT, adaptive_svg, centred, cube, mix, ptext, run_path, set_theme,
+                     small_number, tile_card, tower_sides, width_of, world)
 
+AMBER = BG0 = BRIGHT = DDGREEN = GREEN = INK = METAL = METAL_HI = MUTED = RUST = WALL = WHITE = ""
 TEAL, STEEL = "#178A74", "#6C7872"
-SLICES = (GREEN, AMBER, RUST, TEAL, STEEL)  # the toolkit's group colours
+SLICES = ()
+
+
+def use_stats_theme(mode="dark"):
+    global AMBER, BG0, BRIGHT, DDGREEN, GREEN, INK, METAL, METAL_HI, MUTED, RUST, WALL, WHITE, TEAL, STEEL, SLICES
+    set_theme(mode)
+    AMBER, BG0, BRIGHT, DDGREEN, GREEN = sky.AMBER, sky.BG0, sky.BRIGHT, sky.DDGREEN, sky.GREEN
+    INK, METAL, METAL_HI, MUTED, RUST, WALL, WHITE = (
+        sky.INK, sky.METAL, sky.METAL_HI, sky.MUTED, sky.RUST, sky.WALL, sky.WHITE
+    )
+    TEAL, STEEL = ("#0E7C6B", "#57665E") if sky.LIGHT_MODE else ("#178A74", "#6C7872")
+    SLICES = (GREEN, AMBER, RUST, TEAL, STEEL)  # the toolkit's group colours
+
+
+use_stats_theme("dark")
 WIDE = ((-4, 2), (-3, 4), (-2, 6), (-1, 8), (0, 8), (1, 6), (2, 4), (3, 2))  # a chunkier tower top
 sky.FONT.update({
     "#": ".#.#. .#.#. ##### .#.#. ##### .#.#. .#.#.".split(),
@@ -152,6 +167,10 @@ def divider(y, w):
 
 
 def stars(x, y, w, h, seed):
+    if sky.LIGHT_MODE:
+        clouds = (B(175, 11, 10, 2, "#FFFFFF") + B(173, 13, 15, 3, "#FFFFFF") + B(172, 15, 17, 2, "#DDE8E1")
+                  + B(217, 21, 8, 2, "#FFFFFF") + B(215, 23, 12, 2, "#FFFFFF") + B(214, 25, 14, 1, "#DDE8E1"))
+        return clouds
     r = random.Random(seed)
     return "".join(B(r.randint(x + 4, x + w - 5), r.randint(y + 4, y + h - 5), 1, 1, r.choice((INK, BRIGHT, AMBER)),
                      f'class="tw" style="animation-delay:-{r.uniform(0, 5):.1f}s"') for _ in range(max(3, w * h // 1500)))
@@ -164,7 +183,7 @@ def tiles(data, x, y, width, gap):
     out = []
     for i, (label, value, color) in enumerate(items):
         left, top = x + (i % 2) * (width + gap), y + (i // 2) * 34
-        out.append(slab(left, top, width, 30, mix(color, WALL, .45)) + slab(left + 1, top + 1, width - 2, 28, mix(color, WALL, .88))
+        out.append(tile_card(left, top, width, 30, color)
                    + centred(f"{value:,}", left + width // 2, top + 4, INK, 2)
                    + centred(label, left + width // 2, top + 20, mix(color, INK, .35)))
     return "".join(out)
@@ -176,16 +195,18 @@ def year_towers(data, cx, base, pitch, tall):
     peak = max(max(n for _, n in items), 1)
     r = random.Random(len(items))
     out = []
+    win_color = "#FFF2BD" if sky.LIGHT_MODE else "#F0B648"
     for i, (year, count) in enumerate(items):
         x = cx - pitch * (len(items) - 1) // 2 + i * pitch
         height = max(2, round(tall * count / peak)) if count else 1
         newest = i == len(items) - 1
         top = sky.TOPS[4] if newest else sky.TOPS[2]
-        tower = cube(x, base, height, WIDE, top, mix(top, BG0, .42), mix(top, BG0, .64))
+        l_side, r_side = tower_sides(top)
+        tower = cube(x, base, height, WIDE, top, l_side, r_side)
         for k in range(6, height - 3, 7):  # lit windows
             for wx, wy in ((x - 6, base - height + k), (x - 3, base - height + k + 2), (x + 2, base - height + k + 2), (x + 5, base - height + k)):
                 if r.random() < .4:
-                    tower += B(wx, wy, 2, 2, "#F0B648", f'class="bulb" style="animation-delay:-{r.random() * 3:.1f}s"' if r.random() < .25 else "")
+                    tower += B(wx, wy, 2, 2, win_color, f'class="bulb" style="animation-delay:-{r.random() * 3:.1f}s"' if r.random() < .25 else "")
         out.append(f'<g class="hop" style="animation-delay:{i * .25:.2f}s">{tower}{centred(str(count), x, base - height - 13, INK)}</g>')
         out.append(centred(str(year), x, base + 8, INK if newest else MUTED))
     return "".join(out)
@@ -240,7 +261,7 @@ def clock(data, x, y, w, pitch, bar, every_value):
         height = max(2, round(tall * count / max(peak, 1))) if count else 1
         color = AMBER if count and count == peak else (GREEN if 6 <= i < 18 else TEAL)
         out.append(B(bx, base - height, bar, height, color))
-        out.append(B(bx, base - height, bar, 2, mix(color, INK, .5), f'class="hop" style="animation-delay:{i * .12:.2f}s"'))
+        out.append(B(bx, base - height, bar, 2, mix(color, WHITE, .45), f'class="hop" style="animation-delay:{i * .12:.2f}s"'))
         if count and (every_value or count == peak):
             out.append(small_number(count, bx + bar // 2, base - height - 8, INK if count == peak else MUTED))
         out.append(B(bx, base, bar, 1, METAL_HI))
@@ -268,7 +289,8 @@ def document(w, h, body, label):
     return svg
 
 
-def draw(data):
+def draw(data, mode="dark"):
+    use_stats_theme(mode)
     total = sum(data["years"].values())
     number = f"{total:,}"
     top = ", ".join(f"{n} {p}%" for n, _, p in slices(data["commit_languages"])[0][:3])
@@ -297,15 +319,23 @@ def draw(data):
     return document(480, 338, "".join(wide), label), document(240, 592, "".join(phone), label)
 
 
-def save(desktop, mobile):
+def draw_all(data):
+    dark_desktop, dark_mobile = draw(data, "dark")
+    light_desktop, light_mobile = draw(data, "light")
+    use_stats_theme("dark")
+    return dark_desktop, light_desktop, adaptive_svg(dark_mobile, light_mobile)
+
+
+def save(desktop, desktop_light, mobile):
     (ROOT / "assets").mkdir(exist_ok=True)
     (ROOT / "assets" / "stats.svg").write_text(desktop, encoding="utf-8")
+    (ROOT / "assets" / "stats-light.svg").write_text(desktop_light, encoding="utf-8")
     (ROOT / "assets" / "stats-mobile.svg").write_text(mobile, encoding="utf-8")
 
 
 def main():
     data = gather(datetime.now(sky.IST).date())
-    save(*draw(data))
+    save(*draw_all(data))
     print(json.dumps(data))
 
 

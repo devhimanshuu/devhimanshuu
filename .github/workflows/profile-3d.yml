@@ -43,8 +43,11 @@ jobs:
           export GIT_AUTHOR_NAME="github-actions[bot]" GIT_COMMITTER_NAME="github-actions[bot]"
           export GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
           export GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
-          export GIT_INDEX_FILE="$RUNNER_TEMP/art.index" # a separate, empty staging list for the four pictures
-          git add assets/skyline.svg assets/skyline-mobile.svg assets/stats.svg assets/stats-mobile.svg
+          export GIT_INDEX_FILE="$RUNNER_TEMP/art.index" # a separate, empty staging list for the six pictures
+          for f in assets/skyline.svg assets/skyline-light.svg assets/skyline-mobile.svg \
+                   assets/stats.svg assets/stats-light.svg assets/stats-mobile.svg; do
+            [ -f "$f" ] && git add "$f"
+          done
           tree=$(git write-tree)
           if [ "$tree" = "$(git rev-parse -q --verify 'previous^{tree}')" ]; then
             echo "nothing changed"
