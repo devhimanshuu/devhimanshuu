@@ -3,6 +3,7 @@
 Writes assets/stats.svg and assets/stats-mobile.svg. The workflow in
 .github/workflows/profile-3d.yml runs it once a day. No third-party packages.
 """
+import http.client
 import json
 import math
 import os
@@ -50,24 +51,38 @@ def api(path):
     headers = {"Accept": "application/vnd.github+json"}
     if os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = f"bearer {os.environ['GITHUB_TOKEN']}"
-    for _ in range(6):
+    incomplete_retries = 0
+    for attempt in range(6):
         if path.startswith("/search/"):
-            time.sleep(1)  # GitHub dislikes bursts of searches
+            time.sleep(2.2)  # stay comfortably below GitHub's search burst limits
         try:
-            return json.loads(sky.request("https://api.github.com" + path, headers=headers))
+            data = json.loads(sky.request("https://api.github.com" + path, headers=headers))
         except urllib.error.HTTPError as error:
             retry, reset = error.headers.get("retry-after"), error.headers.get("x-ratelimit-reset")
             spent = error.headers.get("x-ratelimit-remaining") == "0"
             slow_down = error.code == 429 or (error.code == 403 and bool(
                 retry or spent or b"rate limit" in error.read().lower()))
-            if not slow_down:
+            transient = 500 <= error.code < 600
+            if not slow_down and not transient:
                 if error.code in (401, 403, 422) and headers.pop("Authorization", None):
                     continue  # this token may not do that; try without it
                 raise
-            wait = int(retry) if retry else int(reset or 0) - int(time.time()) + 2 if spent else 60
+            wait = (5 * (attempt + 1) if transient
+                    else int(retry) if retry else int(reset or 0) - int(time.time()) + 2 if spent else 60)
             if wait > 120:
                 raise
             time.sleep(max(wait, 5))
+            continue
+        except (urllib.error.URLError, http.client.HTTPException, OSError, json.JSONDecodeError):
+            if attempt == 5:
+                raise
+            time.sleep(5 * (attempt + 1))
+            continue
+        if path.startswith("/search/") and isinstance(data, dict) and data.get("incomplete_results") and incomplete_retries < 3:
+            incomplete_retries += 1
+            time.sleep(3 * incomplete_retries)
+            continue
+        return data
     raise RuntimeError(f"GitHub kept refusing {path}")
 
 
@@ -75,20 +90,26 @@ def search_total(query):
     return api(f"/search/issues?q=author:{LOGIN}+{query}&per_page=1")["total_count"]
 
 
-def search_commits(first, last):
+def search_commits(first, last, depth=0):
     url = f"/search/commits?q=author:{LOGIN}+author-date:{first}..{last}&sort=author-date&per_page=100&page="
     page = api(url + "1")
     total, items = page["total_count"], list(page["items"])
+    incomplete = bool(page.get("incomplete_results"))
     if total > 1000 and first < last:  # one search only hands out 1,000 results
         middle = first + (last - first) // 2
-        return search_commits(first, middle) + search_commits(middle + timedelta(1), last)
+        return search_commits(first, middle, depth) + search_commits(middle + timedelta(1), last, depth)
     number = 1
     while len(items) < min(total, 1000) and page["items"]:
         number += 1
         page = api(url + str(number))
+        incomplete = incomplete or bool(page.get("incomplete_results"))
         items += page["items"]
-    if len(items) < min(total, 1000) * .95:
-        raise RuntimeError("some commits are missing; keeping the old picture")
+    if incomplete or len(items) < min(total, 1000) * .95:
+        if first < last and depth < 3:
+            middle = first + (last - first) // 2
+            return search_commits(first, middle, depth + 1) + search_commits(middle + timedelta(1), last, depth + 1)
+        if len(items) < min(total, 1000) * .95 or (incomplete and not items):
+            raise RuntimeError("some commits are missing; keeping the old picture")
     return items
 
 

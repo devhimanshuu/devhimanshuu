@@ -3,10 +3,14 @@
 Writes assets/skyline.svg and assets/skyline-mobile.svg. The workflow in
 .github/workflows/profile-3d.yml runs it once a day. No third-party packages.
 """
+import gzip
+import http.client
 import json
 import os
 import random
 import re
+import time
+import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -54,9 +58,20 @@ def set_theme(mode="dark"):
 
 # ---------------------------------------------------------------- contribution data
 def request(url, data=None, headers=None):
-    head = {"User-Agent": "profile-skyline", **(headers or {})}
-    with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=head), timeout=60) as response:
-        return response.read().decode("utf-8")
+    head = {"User-Agent": "profile-skyline", "Accept-Encoding": "gzip", **(headers or {})}
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=head), timeout=60) as response:
+                raw = response.read()
+                if (response.headers.get("Content-Encoding") or "").lower().strip() == "gzip":
+                    raw = gzip.decompress(raw)
+                return raw.decode("utf-8")
+        except urllib.error.HTTPError:
+            raise
+        except (urllib.error.URLError, http.client.HTTPException, OSError):
+            if attempt == 3:
+                raise
+            time.sleep(2 * (attempt + 1))
 
 
 def parse_api(payload):
