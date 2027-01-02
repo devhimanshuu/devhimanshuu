@@ -48,7 +48,7 @@
 ><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/devhimanshuu/devhimanshuu/main/assets/about-mobile.svg"
 /><source media="(prefers-color-scheme: dark)" srcset="./assets/about.svg"
 /><source media="(prefers-color-scheme: light)" srcset="./assets/about-light.svg"
-/><img src="./assets/about.svg" width="100%" align="top" alt="Hi, I'm Himanshu. I believe AI-driven development is how good products reach the market quickly, and I'm looking for a full-time role where I can grow into a great engineer and contribute to ambitious tech products."
+/><img src="./assets/about.svg" width="100%" align="top" alt="Hi, I'm Himanshu. I believe AI-driven development is how good products reach the market quickly, and I'm looking for a full-time role where I can grow into a great engineer for long term helps in company growth and contribute to ambitious tech products."
 /></picture
 ><picture
 ><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/devhimanshuu/devhimanshuu/main/assets/sign-toolkit-mobile.svg"
